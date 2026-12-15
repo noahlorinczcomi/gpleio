@@ -38,8 +38,7 @@ def load_corrs(path: str | PathLike | None = None) -> pd.DataFrame:
     return pd.read_parquet(path)
 
 
-def gent_corr_matrix(corrs: pd.DataFrame, chrom: int | str,
-                     genes: Sequence[str]) -> pd.DataFrame:
+def gent_corr_matrix(corrs: pd.DataFrame, chrom: int | str, genes: Sequence[str]) -> pd.DataFrame:
     """Correlation matrix among chosen genes on one chromosome.
 
     Parameters

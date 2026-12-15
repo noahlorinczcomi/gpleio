@@ -20,9 +20,14 @@ def test_r_packages_load():
     rscript = shutil.which("Rscript")
     assert rscript, "Rscript not found; run inside the pixi environment"
     out = subprocess.run(
-        [rscript, "-e",
-         'for (p in c("susieR", "mvsusieR")) cat(p, as.character(packageVersion(p)), "\\n")'],
-        capture_output=True, text=True, check=True,
+        [
+            rscript,
+            "-e",
+            'for (p in c("susieR", "mvsusieR")) cat(p, as.character(packageVersion(p)), "\\n")',
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
     versions = dict(line.split() for line in out.strip().splitlines())
     assert set(versions) == {"susieR", "mvsusieR"}
@@ -42,8 +47,17 @@ def test_mvsusie_rss_recovers_shared_gene():
       residual_variance = diag(K), L = 5, verbose = FALSE)))
     cat(which.max(fit$pip), max(fit$pip), fit$single_effect_lfsr[1, ], "\n")
     """
-    out = subprocess.run(["Rscript", "-e", script], capture_output=True,
-                         text=True, check=True).stdout.split()
+    out = subprocess.run(
+        ["Rscript", "-e", script], capture_output=True, text=True, check=True
+    ).stdout.split()
     top, pip, lfsr = int(out[0]), float(out[1]), [float(x) for x in out[2:5]]
     assert top == 5 and pip > 0.95
     assert lfsr[0] < 0.05 and lfsr[1] < 0.05 and lfsr[2] > 0.5
+
+
+def test_citation_version_matches_pyproject():
+    # release-please bumps CITATION.cff's version along with pyproject.toml
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    lines = (ROOT / "CITATION.cff").read_text().splitlines()
+    cff_version = next(x.split(":", 1)[1].strip() for x in lines if x.startswith("version:"))
+    assert cff_version.strip("'\"") == project["version"]

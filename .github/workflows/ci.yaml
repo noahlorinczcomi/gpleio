@@ -1,5 +1,6 @@
-# Runs the test suite in the locked pixi environment on Linux and macOS
-# (Apple silicon), for pull requests into main and pushes to main.
+# Checks linting and formatting with ruff, and runs the test suite in the locked
+# pixi environment on Linux and macOS (Apple silicon), for pull requests into
+# main and pushes to main.
 #
 # `pixi run test` first runs `install-r`, which builds the pinned susieR and
 # mvsusieR from GitHub (they aren't on conda-forge), then runs pytest.
@@ -20,6 +21,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          locked: true
+          cache: true
+          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+      - name: Lint and check formatting
+        run: pixi run lint
+
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

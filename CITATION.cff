@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use gPleio, please cite it using the metadata below."
+title: "gPleio: gene-level pleiotropy inferred with multivariate fine-mapping"
+type: software
+authors:
+  - family-names: Lorincz-Comi
+    given-names: Noah
+    email: noahlorinczcomi@gmail.com
+    orcid: "https://orcid.org/0000-0002-0517-2499"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/noahlorinczcomi/gpleio"
+keywords:
+  - genetics
+  - GWAS
+  - pleiotropy
+  - fine-mapping
+  - mvSuSiE
