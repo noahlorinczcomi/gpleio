@@ -1,0 +1,52 @@
+[project]
+authors = [{name = "Noah Lorincz-Comi", email = "noahlorinczcomi@gmail.com"}]
+dependencies = []
+name = "gpleio"
+requires-python = ">= 3.11"
+version = "0.1.0"
+
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling"]
+
+[tool.pixi.workspace]
+channels = ['conda-forge']
+platforms = ['osx-arm64', "osx-64", "linux-64"]
+
+[tool.pixi.pypi-dependencies]
+gpleio = { path = ".", editable = true }
+
+[tool.pixi.tasks]
+install-r = { cmd = "Rscript src/gpleio/env/install_mvsusie.R", description = "Install pinned susieR and mvsusieR from GitHub into the environment" }
+
+[tool.pixi.dependencies]
+python = ">=3.11"
+# R 4.5: conda-forge has no R 4.6 builds yet of compiled packages such as r-rcpparmadillo and r-rfast
+r-base = ">=4.5,<4.6"
+r-ggplot2 = ">=4.0.5,<5"
+pandas = ">=3.1.2,<4"
+numpy = ">=2.5.5,<3"
+rich = ">=15.0.0,<16"
+r-remotes = ">=2.5.0,<3"
+# compilers and dependencies for susieR and mvsusieR, which `pixi run install-r` builds from GitHub;
+# don't add r-susier here: conda-forge's 0.14.2 is too old for mvsusieR
+c-compiler = ">=1.0.1,<3"
+cxx-compiler = ">=1.0.1,<3"
+fortran-compiler = ">=2.0.0,<3"
+r-mashr = ">=0.2.79,<0.3"
+r-ashr = ">=2.2_63,<3"
+r-mixsqp = ">=0.3_54,<0.4"
+r-rcpp = ">=1.1.2,<2"
+r-rcpparmadillo = ">=15.6.2_1,<16"
+r-cpp11 = ">=0.5.5,<0.6"
+r-cpp11armadillo = ">=0.5.4,<0.6"
+r-abind = ">=1.4_8,<2"
+r-mvtnorm = ">=1.4_2,<2"
+r-matrixstats = ">=1.6.0,<2"
+r-matrix = ">=1.7_6,<2"
+r-ggrepel = ">=0.9.8,<0.10"
+r-cowplot = ">=1.2.0,<2"
+r-rlang = ">=1.3.0,<2"
+r-reshape = ">=0.8.10,<0.9"
+r-crayon = ">=1.5.3,<2"
+r-rfast = ">=2.1.5.2,<3"
