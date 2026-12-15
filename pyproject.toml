@@ -52,6 +52,7 @@ r-reshape = ">=0.8.10,<0.9"
 r-crayon = ">=1.5.3,<2"
 r-rfast = ">=2.1.5.2,<3"
 pytest = ">=9.2.0,<10"
+pyarrow = ">=26.0.1,<27"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
