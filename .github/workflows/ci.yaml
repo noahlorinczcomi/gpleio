@@ -1,0 +1,42 @@
+# Runs the test suite in the locked pixi environment on Linux and macOS
+# (Apple silicon), for pull requests into main and pushes to main.
+#
+# `pixi run test` first runs `install-r`, which builds the pinned susieR and
+# mvsusieR from GitHub (they aren't on conda-forge), then runs pytest.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          locked: true   # fail if pixi.lock is out of date with pyproject.toml
+          cache: true
+          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+      - name: Run tests
+        run: pixi run test
+        env:
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }} # avoids GitHub API rate limits in install-r
