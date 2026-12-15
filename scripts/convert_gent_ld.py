@@ -60,10 +60,19 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         csv, bin_ = Path(tmp) / "entries.csv", Path(tmp) / "r.bin"
-        subprocess.run(["Rscript", "-e", R_EXPORT, str(args.rda.expanduser()), str(csv), str(bin_)],
-                       check=True)
-        df = pd.read_csv(csv, dtype={"chrom": "int8", "i": "int32", "j": "int32",
-                                     "gene_i": "string", "gene_j": "string"})
+        subprocess.run(
+            ["Rscript", "-e", R_EXPORT, str(args.rda.expanduser()), str(csv), str(bin_)], check=True
+        )
+        df = pd.read_csv(
+            csv,
+            dtype={
+                "chrom": "int8",
+                "i": "int32",
+                "j": "int32",
+                "gene_i": "string",
+                "gene_j": "string",
+            },
+        )
         r = np.fromfile(bin_, dtype="<f8")
         if len(r) != len(df):
             raise RuntimeError(f"{len(df)} entries but {len(r)} correlations")
@@ -71,11 +80,15 @@ def main():
 
     df = df.sort_values(["chrom", "i", "j"], ignore_index=True)
     table = pa.Table.from_pandas(df, preserve_index=False)
-    table = table.replace_schema_metadata({
-        **(table.schema.metadata or {}),
-        b"source": args.rda.name.encode(),
-        b"description": b"gent gene-gene correlations of GenT statistics; upper triangle incl. diagonal",
-    })
+    table = table.replace_schema_metadata(
+        {
+            **(table.schema.metadata or {}),
+            b"source": args.rda.name.encode(),
+            b"description": (
+                b"gent gene-gene correlations of GenT statistics; upper triangle incl. diagonal"
+            ),
+        }
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(table, args.out, compression="zstd", use_dictionary=["gene_i", "gene_j"])
     print(f"wrote {len(df)} entries for {df['chrom'].nunique()} chromosomes to {args.out}")
