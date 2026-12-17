@@ -2,8 +2,12 @@
 
 gene_test_results:
   files:
-    # name 1: path 1
-    # name 2: path 2
+    # name 1:
+      file: # file path
+      n: # GWAS sample size
+    # name 2:
+      file: # file path
+      n: # GWAS sample size
     # ..
   gene_col: gene
   null_mean_col: null_mean

@@ -96,6 +96,6 @@ def load_gbt(
     return pd.concat(frames, ignore_index=True)
 
 
-def add_chr_prefix(series):
+def add_chr_prefix(series: pd.Series) -> pd.Series:
     return series.astype(str).map(lambda x: x if x.startswith("chr") else f"chr{x}")
 

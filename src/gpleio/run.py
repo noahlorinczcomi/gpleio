@@ -66,10 +66,13 @@ def main(args: argparse.Namespace) -> None:
 
     # load gene-based test results for all traits
     gbt_cfg = config["gene_test_results"]
-    _traits = ", ".join(f"{k} ({v})" for k, v in gbt_cfg["files"].items())
-    logger.info(f"Loading gene-based test results for {len(gbt_cfg['files'])} traits: {_traits}")
+    # each trait: {file: <path>, n: <GWAS sample size>}
+    gbt_paths = {trait: v["file"] for trait, v in gbt_cfg["files"].items()}
+    gwas_ns = {trait: v["n"] for trait, v in gbt_cfg["files"].items()}
+    _traits = ", ".join(f"{k} ({v}, n={gwas_ns[k]})" for k, v in gbt_paths.items())
+    logger.info(f"Loading gene-based test results for {len(gbt_paths)} traits: {_traits}")
     gbt = load_gbt(
-        paths=gbt_cfg["files"],
+        paths=gbt_paths,
         gene_col=gbt_cfg["gene_col"],
         null_mean_col=gbt_cfg["null_mean_col"],
         null_variance_col=gbt_cfg["null_variance_col"],
@@ -191,6 +194,9 @@ def main(args: argparse.Namespace) -> None:
             "--gene-gene-corrs-gene-i-col", GENE_I_COL,
             "--gene-gene-corrs-gene-j-col", GENE_J_COL,
             "--gene-gene-corrs-ld-col", LD_CORR_COL,
+            # sample sizes, in the order traits first appear in the Z file, which is
+            # the order mvsusie.R's pivot_wider gives the columns of Z
+            "--gwas-ns", ",".join(str(gwas_ns[t]) for t in gbt_chr[TRAIT_COL].unique()),
             # output
             "--output-path", f"{tdir}/{chrom}_mvsusie.csv",
         ]
