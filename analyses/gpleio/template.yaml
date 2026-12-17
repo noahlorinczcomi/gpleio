@@ -1,0 +1,30 @@
+# Template for gpleio analysis
+
+gene_test_results:
+  files:
+    # name 1: path 1
+    # name 2: path 2
+    # ..
+  gene_col: gene
+  null_mean_col: null_mean
+  null_variance_col: null_variance
+  statistic_col: statistic
+  pvalue_col: pvalue
+
+gene_gene_corrs:
+  file: src/gpleio/data/eur_gene_ld.parquet
+  chrom_col: chrom
+  gene_i_col: gene_i
+  gene_j_col: gene_j
+  ld_col: r
+
+params:
+  use_copula: false
+  use_genome: gencode.v41
+  use_gene_biotypes:
+    - protein_coding
+
+output:
+  log: gpleio.log
+  tmp_dir: /tmp/gpleio
+  results: gpleio_results.csv
