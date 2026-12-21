@@ -44,6 +44,7 @@ test = { cmd = "pytest", depends-on = ["install-r"], description = "Run the test
 lint = { cmd = "ruff check . && ruff format --check .", description = "Check code for errors and formatting" }
 format = { cmd = "ruff check --fix . && ruff format .", description = "Fix lint errors where possible and format the code" }
 mvsusie = { cmd = "Rscript src/gpleio/inference/mvsusie.R", description = "Run multivariable SuSiE" }
+gpleio = "python src/gpleio/run.py"
 
 [tool.pixi.dependencies]
 python = ">=3.11"

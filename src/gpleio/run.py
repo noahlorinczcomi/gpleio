@@ -43,6 +43,12 @@ def parse_args() -> argparse.Namespace:
         help="Path to the config YAML file"
     )
     parser.add_argument(
+        "--chromosomes",
+        nargs="+",
+        default=[str(i) for i in range(1, 23)],
+        help="Chromosomes to analyze, e.g. 1 2 X or chr1 chr2 (default is 1-22)"
+    )
+    parser.add_argument(
         "--debug",
         action="store_true",
         default=False,
@@ -157,11 +163,15 @@ def main(args: argparse.Namespace) -> None:
         Path(tdir).mkdir(parents=True, exist_ok=True)
 
     # one fine-mapping run per chromosome    
-    chroms = gbt[GENE_CHROM_COL].unique()
-    chroms = sorted(
-        chroms,
-        key=lambda x: (0, int(x[3:]), "") if x[3:].isdigit() else (1, 0, x),
-    )
+    def _chrom_key(x):
+        return (0, int(x[3:]), "") if x[3:].isdigit() else (1, 0, x)
+    wanted = set(add_chr_prefix(pd.Series(args.chromosomes)))
+    available = set(gbt[GENE_CHROM_COL].unique())
+    _missing = wanted - available
+    if _missing:
+        logger.warning(f"No genes on requested chromosome(s) {', '.join(sorted(_missing, key=_chrom_key))}; skipping them")
+    
+    chroms = sorted(wanted & available, key=_chrom_key)
     for chrom in track(chroms, description="Processing chromsomes"):
         logger.info(f"Processing chromosome {chrom} at {nowtime()}")
         
@@ -202,11 +212,8 @@ def main(args: argparse.Namespace) -> None:
         ]
         logger.info(f"Running {' '.join(cmd)}")
         subprocess.run(cmd, check=True)
-        
-        raise ValueError("debugging")
-        
 
-
+    print("success!")
     pass
 
 
