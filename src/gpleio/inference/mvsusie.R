@@ -231,7 +231,7 @@ for (i in seq_len(ncol(Z))) {
     # GenT z-scores are one-sided (association can only raise them), so a credible
     # set whose effect is negative isn't a real signal: the fit uses it to cancel
     # signal R says should spill over from a correlated gene (e.g. FOXJ3 vs RIMKLA)
-    effect_mean <- rowSums(fit$alpha * fit$mu)  # posterior mean effect of each single effect
+    effect_mean <- rowSums(fit$alpha * fit$mu) # posterior mean effect of each single effect
     cs_keep <- names(fit$sets$cs)[effect_mean[as.integer(sub("L", "", names(fit$sets$cs)))] > 0]
     cs <- rep(NA_character_, nrow(Z))
     for (cs_name in rev(cs_keep)) {
@@ -250,7 +250,11 @@ for (i in seq_len(ncol(Z))) {
     )
 }
 
-# clean results
-
-
 # save
+write.csv(
+    fit_df,
+    opt$output_path,
+    row.names = FALSE,
+    quote = FALSE
+)
+cat("saved", opt$output_path, "\n", sep = "")

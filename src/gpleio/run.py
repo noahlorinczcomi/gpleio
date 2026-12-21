@@ -171,6 +171,7 @@ def main(args: argparse.Namespace) -> None:
     if _missing:
         logger.warning(f"No genes on requested chromosome(s) {', '.join(sorted(_missing, key=_chrom_key))}; skipping them")
     
+    rdf = []
     chroms = sorted(wanted & available, key=_chrom_key)
     for chrom in track(chroms, description="Processing chromsomes"):
         logger.info(f"Processing chromosome {chrom} at {nowtime()}")
@@ -192,6 +193,7 @@ def main(args: argparse.Namespace) -> None:
         gg_chr.to_csv(_gg_pathi, index=False)
 
         # run mvSuSiE
+        output_path = f"{tdir}/{chrom}_mvsusie.csv"
         cmd = [
             "pixi", "run", "mvsusie",
             # Z-stats
@@ -208,13 +210,17 @@ def main(args: argparse.Namespace) -> None:
             # the order mvsusie.R's pivot_wider gives the columns of Z
             "--gwas-ns", ",".join(str(gwas_ns[t]) for t in gbt_chr[TRAIT_COL].unique()),
             # output
-            "--output-path", f"{tdir}/{chrom}_mvsusie.csv",
+            "--output-path", output_path,
         ]
+
         logger.info(f"Running {' '.join(cmd)}")
         subprocess.run(cmd, check=True)
+        rdf.append(pd.read_csv(output_path))
 
-    print("success!")
-    pass
+    alldf = pd.concat(rdf, ignore_index=False)
+    logger.info(f"{len(alldf)} rows in the fine-mapped dataframe")
+    alldf.to_csv(config["output"]["results"], index=False)
+    logger.info(f"saved {config["output"]["results"]}")
 
 
 if __name__ == "__main__":
