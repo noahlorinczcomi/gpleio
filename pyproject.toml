@@ -43,6 +43,8 @@ install-r = { cmd = "Rscript src/gpleio/env/install_mvsusie.R", description = "I
 test = { cmd = "pytest", depends-on = ["install-r"], description = "Run the test suite (installs the pinned R packages first if needed)" }
 lint = { cmd = "ruff check . && ruff format --check .", description = "Check code for errors and formatting" }
 format = { cmd = "ruff check --fix . && ruff format .", description = "Fix lint errors where possible and format the code" }
+mvsusie = { cmd = "Rscript src/gpleio/inference/mvsusie.R", description = "Run multivariable SuSiE" }
+gpleio = "python src/gpleio/run.py"
 
 [tool.pixi.dependencies]
 python = ">=3.11"
@@ -78,6 +80,11 @@ r-rfast = ">=2.1.5.2,<3"
 pytest = ">=9.2.0,<10"
 pyarrow = ">=26.0.1,<27"
 ruff = ">=0.17.7,<0.18"
+pyyaml = ">=6.0.5,<7"
+genomekit = ">=7.8.1,<8"
+scipy = ">=1.18.1,<2"
+r-optparse = ">=1.9.1,<2"
+r-tidyr = ">=1.3.2,<2"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
