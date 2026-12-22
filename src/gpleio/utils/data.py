@@ -1,9 +1,8 @@
 import os
-import yaml
-import pandas as pd
-import genome_kit as gk
-from typing import Optional
 
+import genome_kit as gk
+import pandas as pd
+import yaml
 
 GENE_NAME_COL = "gene"
 GENE_ID_COL = "gene_id"
@@ -19,21 +18,20 @@ TRAIT_COL = "trait"
 
 
 def load_config(config_path: str) -> dict:
-    with open(config_path, 'r') as file:
+    with open(config_path) as file:
         config = yaml.safe_load(file)
     return config
 
 
 def gene_positions(
-    genome: str,
-    biotypes: list[str] = ["protein_coding"]
+    genome: str, biotypes: tuple[str, ...] | list[str] = ("protein_coding",)
 ) -> pd.DataFrame:
     """
     Load gene positions in a specific genome assembly.
     """
     if not biotypes:
         raise ValueError("biotypes must be a non-empty list of strings")
-    
+
     df = pd.DataFrame(
         {
             GENE_NAME_COL: i.name,
@@ -45,7 +43,7 @@ def gene_positions(
         for i in gk.Genome(genome).genes
         if i.type in biotypes
     )
-    
+
     if len(df) == 0:
         raise ValueError(f"No genes found for genome '{genome}' with biotypes {biotypes}")
 
@@ -58,7 +56,7 @@ def load_gbt(
     null_mean_col: str = "null_mean",
     null_variance_col: str = "null_variance",
     statistic_col: str = "statistic",
-    pvalue_col: Optional[str] = "pvalue"
+    pvalue_col: str | None = "pvalue",
 ) -> pd.DataFrame:
     """Load gene-based test results for each trait and stack them in long format.
 
@@ -98,4 +96,3 @@ def load_gbt(
 
 def add_chr_prefix(series: pd.Series) -> pd.Series:
     return series.astype(str).map(lambda x: x if x.startswith("chr") else f"chr{x}")
-
